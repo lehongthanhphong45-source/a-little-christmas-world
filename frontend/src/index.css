@@ -1,0 +1,161 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/playfair-display";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: 'Playfair Display Variable', serif;
+    --font-sans: 'Plus Jakarta Sans Variable', sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --color-gold: var(--gold);
+    --color-pine: var(--pine);
+    --color-amber-warm: var(--amber-warm);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * Dark-by-default cozy Christmas night: deep pine night sky, warm gold accents,
+ * festive red. Light tokens mirror .dark (the app ships dark-only).
+ */
+:root {
+    --background: #0B1522;
+    --foreground: #F5F8FC;
+    --card: #132338;
+    --card-foreground: #FFFFFF;
+    --popover: #132338;
+    --popover-foreground: #FFFFFF;
+    --primary: #C81E1E;
+    --primary-foreground: #FFFFFF;
+    --secondary: #1C2F48;
+    --secondary-foreground: #FFF9E6;
+    --muted: #12202F;
+    --muted-foreground: #A2B4CB;
+    --accent: #2A415C;
+    --accent-foreground: #FFD166;
+    --destructive: #FF6B6B;
+    --border: rgba(255, 255, 255, 0.12);
+    --input: rgba(255, 255, 255, 0.16);
+    --ring: #FFD166;
+    --chart-1: #FFD166;
+    --chart-2: #4CD964;
+    --chart-3: #FF6B6B;
+    --chart-4: #64D2FF;
+    --chart-5: #FF9F1C;
+    --gold: #FFD166;
+    --pine: #1E4B38;
+    --amber-warm: #FFAA33;
+    --radius: 0.75rem;
+    --sidebar: #132338;
+    --sidebar-foreground: #F5F8FC;
+    --sidebar-primary: #C81E1E;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #1C2F48;
+    --sidebar-accent-foreground: #FFD166;
+    --sidebar-border: rgba(255, 255, 255, 0.12);
+    --sidebar-ring: #FFD166;
+}
+
+.dark {
+    --background: #0B1522;
+    --foreground: #F5F8FC;
+    --card: #132338;
+    --card-foreground: #FFFFFF;
+    --popover: #132338;
+    --popover-foreground: #FFFFFF;
+    --primary: #C81E1E;
+    --primary-foreground: #FFFFFF;
+    --secondary: #1C2F48;
+    --secondary-foreground: #FFF9E6;
+    --muted: #12202F;
+    --muted-foreground: #A2B4CB;
+    --accent: #2A415C;
+    --accent-foreground: #FFD166;
+    --destructive: #FF6B6B;
+    --border: rgba(255, 255, 255, 0.12);
+    --input: rgba(255, 255, 255, 0.16);
+    --ring: #FFD166;
+    --chart-1: #FFD166;
+    --chart-2: #4CD964;
+    --chart-3: #FF6B6B;
+    --chart-4: #64D2FF;
+    --chart-5: #FF9F1C;
+    --gold: #FFD166;
+    --pine: #1E4B38;
+    --amber-warm: #FFAA33;
+    --sidebar: #132338;
+    --sidebar-foreground: #F5F8FC;
+    --sidebar-primary: #C81E1E;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #1C2F48;
+    --sidebar-accent-foreground: #FFD166;
+    --sidebar-border: rgba(255, 255, 255, 0.12);
+    --sidebar-ring: #FFD166;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+  body {
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    }
+}
+
+/* Glass HUD cards used across the game screen (per design guidelines). */
+.hud-glass {
+  background: rgba(8, 17, 29, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 209, 102, 0.2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Slim scrollbars for chat / player panels */
+.slim-scroll::-webkit-scrollbar { width: 6px; }
+.slim-scroll::-webkit-scrollbar-thumb { background: rgba(255, 209, 102, 0.3); border-radius: 999px; }
