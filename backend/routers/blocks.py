@@ -15,16 +15,26 @@ async def get_blocks(request: Request):
         {"blocker_id": player["id"]}
     ).to_list(300)
 
+    blocked_ids = [block["blocked_id"] for block in blocks]
+
+    players = await db.players.find(
+        {"id": {"$in": blocked_ids}},
+        {"id": 1, "nickname": 1},
+    ).to_list(300)
+
+    nickname_by_id = {
+        item["id"]: item["nickname"] for item in players
+    }
+
     return {
         "blocks": [
             {
                 "player_id": block["blocked_id"],
-                "nickname": block.get("nickname", ""),
+                "nickname": nickname_by_id.get(block["blocked_id"], ""),
             }
             for block in blocks
         ]
     }
-
 
 @router.post("/blocks/{player_id}")
 async def create_block(player_id: str, request: Request):
