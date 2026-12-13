@@ -178,7 +178,7 @@ async def create_room(body: RoomCreateIn, request: Request):
         "owner_nickname": player["nickname"],
         "owner_nickname_key": player["nickname_key"],
         "blocked_player_ids": [],
-        "created_at": PlayerOut().created_at,
+        "created_at": utc_now(),
     }
     await db.rooms.insert_one(room)
     house = await assign_house(room["id"])
