@@ -20,6 +20,7 @@ from models.player import (
     PlayerCreate,
     PlayerLogin,
     PlayerOut,
+    PlayerPasswordChange,
     player_out,
 )
 
