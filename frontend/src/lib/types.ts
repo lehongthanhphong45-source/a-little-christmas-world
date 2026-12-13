@@ -10,7 +10,7 @@ export interface PlayerT {
   id: string;
   nickname: string;
   avatar: AvatarT;
-  has_pin: boolean;
+  has_password: boolean;
   created_at: string;
 }
 
