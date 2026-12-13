@@ -1,6 +1,3 @@
-// Character creator / guest identity panel (left column of the Lobby).
-// Guest-first: a nickname + avatar gets you in; an optional 4–12 digit PIN
-// protects the identity so you can sign back in on another device.
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -8,10 +5,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { mountAvatarPreview } from "@/game/avatarPreview";
-import { apiMessage, useLogin, useLogout, useMe, useRegister, useUpdateAvatar } from "@/lib/identity";
+import {
+  apiMessage,
+  useLogin,
+  useLogout,
+  useMe,
+  useRegister,
+  useUpdateAvatar,
+} from "@/lib/identity";
 import type { AvatarT } from "@/lib/types";
 
-const COLORS = ["#C81E1E", "#1E4B38", "#1D4ED8", "#7A4F9E", "#FF9F1C", "#0E9F8A", "#D9469E", "#475569"];
+const COLORS = [
+  "#C81E1E", "#1E4B38", "#1D4ED8", "#7A4F9E",
+  "#FF9F1C", "#0E9F8A", "#D9469E", "#475569",
+];
+
 const HATS: Array<{ value: string; label: string }> = [
   { value: "santa", label: "Mũ Noel" },
   { value: "beanie", label: "Mũ len vàng" },
@@ -20,12 +28,19 @@ const HATS: Array<{ value: string; label: string }> = [
 
 function MiniPreview({ avatar }: { avatar: AvatarT }) {
   const ref = useRef<HTMLCanvasElement>(null);
+
   useEffect(() => {
     if (!ref.current) return;
     const dispose = mountAvatarPreview(ref.current, avatar);
     return dispose;
-  }, [avatar.body_color, avatar.hat]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <canvas ref={ref} className="h-44 w-full rounded-xl bg-gradient-to-b from-[#12203a] to-[#0b1522]" />;
+  }, [avatar.body_color, avatar.hat]);
+
+  return (
+    <canvas
+      ref={ref}
+      className="h-44 w-full rounded-xl bg-gradient-to-b from-[#12203a] to-[#0b1522]"
+    />
+  );
 }
 
 export default function IdentityPanel() {
@@ -34,13 +49,23 @@ export default function IdentityPanel() {
   const login = useLogin();
   const updateAvatar = useUpdateAvatar();
   const logout = useLogout();
+
   const [mode, setMode] = useState<"create" | "login">("create");
   const [nickname, setNickname] = useState("");
-  const [pin, setPin] = useState("");
-  const [avatar, setAvatar] = useState<AvatarT>({ body_color: COLORS[0], hat: "santa" });
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [avatar, setAvatar] = useState<AvatarT>({
+    body_color: COLORS[0],
+    hat: "santa",
+  });
 
   if (isPending) {
-    return <div className="hud-glass h-72 animate-pulse rounded-2xl" data-testid="identity-loading" />;
+    return (
+      <div
+        className="hud-glass h-72 animate-pulse rounded-2xl"
+        data-testid="identity-loading"
+      />
+    );
   }
 
   if (me) {
@@ -50,24 +75,48 @@ export default function IdentityPanel() {
           <div className="w-28 shrink-0">
             <MiniPreview avatar={me.avatar} />
           </div>
+
           <div className="min-w-0">
-            <p className="text-xs uppercase tracking-wide text-amber-300">Nhân vật của bạn</p>
-            <p data-testid="identity-nickname" className="truncate font-heading text-2xl text-white">{me.nickname}</p>
-            <p className="mt-1 text-xs text-slate-300">
-              {me.has_pin ? "Đã bảo vệ bằng mã PIN — đăng nhập lại được trên máy khác." : "Chưa có mã PIN: ai dùng máy này cũng vào được nhân vật."}
+            <p className="text-xs uppercase tracking-wide text-amber-300">
+              Nhân vật của bạn
             </p>
+            <p
+              data-testid="identity-nickname"
+              className="truncate font-heading text-2xl text-white"
+            >
+              {me.nickname}
+            </p>
+
+            <p className="mt-1 text-xs text-slate-300">
+              {me.has_password
+                ? "Tài khoản đã có mật khẩu — bạn có thể đăng nhập lại trên thiết bị khác."
+                : "Tài khoản chưa có mật khẩu."}
+            </p>
+
             <div className="mt-3 flex flex-wrap gap-1.5">
               {COLORS.map((c) => (
                 <button
                   key={c}
                   aria-label={`Chọn màu ${c}`}
                   data-testid={`avatar-color-${c.replace("#", "")}`}
-                  className={`h-7 w-7 rounded-full border-2 ${me.avatar.body_color === c ? "border-amber-300" : "border-white/20"}`}
+                  className={`h-7 w-7 rounded-full border-2 ${
+                    me.avatar.body_color === c
+                      ? "border-amber-300"
+                      : "border-white/20"
+                  }`}
                   style={{ background: c }}
-                  onClick={() => updateAvatar.mutate({ body_color: c }, { onSuccess: () => toast.success("Đã đổi màu áo!") })}
+                  onClick={() =>
+                    updateAvatar.mutate(
+                      { body_color: c },
+                      {
+                        onSuccess: () => toast.success("Đã đổi màu áo!"),
+                      }
+                    )
+                  }
                 />
               ))}
             </div>
+
             <div className="mt-2 flex gap-1.5">
               {HATS.map((h) => (
                 <Button
@@ -75,7 +124,14 @@ export default function IdentityPanel() {
                   size="xs"
                   variant={me.avatar.hat === h.value ? "default" : "secondary"}
                   data-testid={`avatar-hat-${h.value}`}
-                  onClick={() => updateAvatar.mutate({ hat: h.value }, { onSuccess: () => toast.success("Đã đổi mũ!") })}
+                  onClick={() =>
+                    updateAvatar.mutate(
+                      { hat: h.value },
+                      {
+                        onSuccess: () => toast.success("Đã đổi mũ!"),
+                      }
+                    )
+                  }
                 >
                   {h.label}
                 </Button>
@@ -83,14 +139,21 @@ export default function IdentityPanel() {
             </div>
           </div>
         </div>
+
         <Button
           variant="ghost"
           size="sm"
           className="mt-3 w-full text-slate-300"
           data-testid="btn-logout"
-          onClick={() => logout.mutate({}, { onSuccess: () => toast("Đã thoát nhân vật. Hẹn gặp lại!") })}
+          disabled={logout.isPending}
+          onClick={() =>
+            logout.mutate(undefined, {
+              onSuccess: () => toast("Đã thoát nhân vật. Hẹn gặp lại!"),
+              onError: (err) => toast.error(apiMessage(err)),
+            })
+          }
         >
-          Thoát nhân vật
+          {logout.isPending ? "Đang đăng xuất…" : "Thoát nhân vật"}
         </Button>
       </div>
     );
@@ -102,12 +165,24 @@ export default function IdentityPanel() {
         <div className="w-28 shrink-0">
           <MiniPreview avatar={avatar} />
         </div>
+
         <div className="min-w-0 flex-1">
           <div className="mb-3 flex gap-1.5">
-            <Button size="sm" variant={mode === "create" ? "default" : "secondary"} data-testid="tab-create-character" onClick={() => setMode("create")}>
-              Tạo nhân vật
+            <Button
+              size="sm"
+              variant={mode === "create" ? "default" : "secondary"}
+              data-testid="tab-create-character"
+              onClick={() => setMode("create")}
+            >
+              Tạo tài khoản
             </Button>
-            <Button size="sm" variant={mode === "login" ? "default" : "secondary"} data-testid="tab-login-character" onClick={() => setMode("login")}>
+
+            <Button
+              size="sm"
+              variant={mode === "login" ? "default" : "secondary"}
+              data-testid="tab-login-character"
+              onClick={() => setMode("login")}
+            >
               Đăng nhập
             </Button>
           </div>
@@ -117,28 +192,36 @@ export default function IdentityPanel() {
               className="space-y-3"
               onSubmit={(e) => {
                 e.preventDefault();
+
                 register.mutate(
-                  { nickname, avatar, pin: pin || undefined },
+                  { nickname, avatar, password },
                   {
-                    onSuccess: () => toast.success(`Chào mừng ${nickname} đến làng Giáng sinh!`),
+                    onSuccess: () =>
+                      toast.success(
+                        `Chào mừng ${nickname} đến làng Giáng sinh!`
+                      ),
                     onError: (err) => toast.error(apiMessage(err)),
                   }
                 );
               }}
             >
               <div>
-                <Label htmlFor="nickname" className="text-slate-200">Tên nhân vật</Label>
+                <Label htmlFor="nickname" className="text-slate-200">
+                  Tên nhân vật
+                </Label>
                 <Input
                   id="nickname"
                   data-testid="input-guest-nickname"
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
                   placeholder="Ví dụ: Minh, Hoa, Phong…"
+                  minLength={2}
                   maxLength={16}
                   className="bg-white/10 text-white"
                   required
                 />
               </div>
+
               <div>
                 <Label className="text-slate-200">Màu áo</Label>
                 <div className="mt-1 flex flex-wrap gap-1.5">
@@ -148,13 +231,20 @@ export default function IdentityPanel() {
                       type="button"
                       aria-label={`Chọn màu ${c}`}
                       data-testid={`avatar-color-${c.replace("#", "")}`}
-                      className={`h-7 w-7 rounded-full border-2 ${avatar.body_color === c ? "border-amber-300" : "border-white/20"}`}
+                      className={`h-7 w-7 rounded-full border-2 ${
+                        avatar.body_color === c
+                          ? "border-amber-300"
+                          : "border-white/20"
+                      }`}
                       style={{ background: c }}
-                      onClick={() => setAvatar((a) => ({ ...a, body_color: c }))}
+                      onClick={() =>
+                        setAvatar((a) => ({ ...a, body_color: c }))
+                      }
                     />
                   ))}
                 </div>
               </div>
+
               <div>
                 <Label className="text-slate-200">Mũ</Label>
                 <div className="mt-1 flex gap-1.5">
@@ -165,28 +255,52 @@ export default function IdentityPanel() {
                       size="xs"
                       variant={avatar.hat === h.value ? "default" : "secondary"}
                       data-testid={`avatar-hat-${h.value}`}
-                      onClick={() => setAvatar((a) => ({ ...a, hat: h.value }))}
+                      onClick={() =>
+                        setAvatar((a) => ({ ...a, hat: h.value }))
+                      }
                     >
                       {h.label}
                     </Button>
                   ))}
                 </div>
               </div>
+
               <div>
-                <Label htmlFor="pin" className="text-slate-200">Mã PIN (không bắt buộc)</Label>
-                <Input
-                  id="pin"
-                  data-testid="input-optional-pin"
-                  value={pin}
-                  onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-                  placeholder="4–12 chữ số, để bảo vệ tên của bạn"
-                  inputMode="numeric"
-                  maxLength={12}
-                  className="bg-white/10 text-white"
-                />
+                <Label htmlFor="register-password" className="text-slate-200">
+                  Mật khẩu
+                </Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="register-password"
+                    data-testid="input-register-password"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Ít nhất 8 ký tự"
+                    minLength={8}
+                    maxLength={128}
+                    autoComplete="new-password"
+                    className="bg-white/10 text-white"
+                    required
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => setShowPassword((v) => !v)}
+                  >
+                    {showPassword ? "Ẩn" : "Hiện"}
+                  </Button>
+                </div>
               </div>
-              <Button type="submit" className="w-full" data-testid="btn-create-character" disabled={register.isPending}>
-                {register.isPending ? "Đang tạo…" : "Vào làng Giáng sinh"}
+
+              <Button
+                type="submit"
+                className="w-full"
+                data-testid="btn-create-character"
+                disabled={register.isPending}
+              >
+                {register.isPending ? "Đang tạo…" : "Tạo tài khoản và vào làng"}
               </Button>
             </form>
           ) : (
@@ -194,43 +308,72 @@ export default function IdentityPanel() {
               className="space-y-3"
               onSubmit={(e) => {
                 e.preventDefault();
+
                 login.mutate(
-                  { nickname, pin },
+                  { nickname, password },
                   {
-                    onSuccess: () => toast.success(`Mừng bạn trở lại, ${nickname}!`),
+                    onSuccess: () =>
+                      toast.success(`Mừng bạn trở lại, ${nickname}!`),
                     onError: (err) => toast.error(apiMessage(err)),
                   }
                 );
               }}
             >
               <div>
-                <Label htmlFor="login-nickname" className="text-slate-200">Tên nhân vật</Label>
+                <Label htmlFor="login-nickname" className="text-slate-200">
+                  Tên nhân vật
+                </Label>
                 <Input
                   id="login-nickname"
                   data-testid="input-login-nickname"
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
+                  maxLength={16}
+                  autoComplete="username"
                   className="bg-white/10 text-white"
                   required
                 />
               </div>
+
               <div>
-                <Label htmlFor="login-pin" className="text-slate-200">Mã PIN</Label>
-                <Input
-                  id="login-pin"
-                  data-testid="input-login-pin"
-                  value={pin}
-                  onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-                  inputMode="numeric"
-                  maxLength={12}
-                  className="bg-white/10 text-white"
-                  required
-                />
+                <Label htmlFor="login-password" className="text-slate-200">
+                  Mật khẩu
+                </Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="login-password"
+                    data-testid="input-login-password"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
+                    className="bg-white/10 text-white"
+                    required
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => setShowPassword((v) => !v)}
+                  >
+                    {showPassword ? "Ẩn" : "Hiện"}
+                  </Button>
+                </div>
               </div>
-              <Button type="submit" className="w-full" data-testid="btn-login-character" disabled={login.isPending}>
+
+              <Button
+                type="submit"
+                className="w-full"
+                data-testid="btn-login-character"
+                disabled={login.isPending}
+              >
                 {login.isPending ? "Đang vào…" : "Đăng nhập"}
               </Button>
-              <p className="text-xs text-slate-400">Chưa có mã PIN? Hãy tạo nhân vật mới nhé — dữ liệu cũ không mất, chỉ cần tên khác.</p>
+
+              <p className="text-xs text-slate-400">
+                Dùng đúng tên nhân vật và mật khẩu đã đăng ký để vào lại.
+                Tài khoản PIN cũ vẫn có thể đăng nhập bằng PIN cũ.
+              </p>
             </form>
           )}
         </div>
