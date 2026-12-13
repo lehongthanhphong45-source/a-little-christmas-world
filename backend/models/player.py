@@ -2,14 +2,12 @@
 """Pydantic models for player accounts."""
 
 import uuid
-from models.player import (
-    AvatarUpdate,
-    PlayerCreate,
-    PlayerLogin,
-    PlayerOut,
-    PlayerPasswordChange,
-    player_out,
-)
+"""Pydantic models for player accounts."""
+
+import uuid
+from datetime import datetime, timezone
+
+from pydantic import BaseModel, Field, field_validator
 from datetime import datetime, timezone
 
 from pydantic import BaseModel, Field, field_validator
