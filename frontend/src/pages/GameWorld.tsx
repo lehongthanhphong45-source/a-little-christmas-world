@@ -59,6 +59,22 @@ export default function GameWorld() {
   });
 
   const [liveMessages, setLiveMessages] = useState<ChatMessageT[]>([]);
+
+const allMessages = useMemo(() => {
+  const merged = new Map<string, ChatMessageT>();
+
+  for (const message of msgQuery.data?.messages ?? []) {
+    merged.set(message.id, message);
+  }
+
+  for (const message of liveMessages) {
+    merged.set(message.id, message);
+  }
+
+  return Array.from(merged.values()).sort(
+    (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+  ).slice(-120);
+}, [msgQuery.data, liveMessages]);
   const [onlineIds, setOnlineIds] = useState<Set<string>>(new Set());
   const [connected, setConnected] = useState(false);
   const [prompt, setPrompt] = useState<PromptInfo | null>(null);
@@ -222,9 +238,25 @@ export default function GameWorld() {
             }
             break;
           }
-          case "chat_deleted":
-            setLiveMessages((prev) => prev.map((m) => (m.id === ev.id ? { ...m, deleted: true } : m)));
-            break;
+          case "chat_deleted": {
+  setLiveMessages((prev) =>
+    prev.map((m) => (m.id === ev.id ? { ...m, deleted: true, text: "" } : m))
+  );
+
+  qc.setQueryData<{ messages: ChatMessageT[] }>(
+    ["messages", code],
+    (old) => old
+      ? {
+          ...old,
+          messages: old.messages.map((m) =>
+            m.id === ev.id ? { ...m, deleted: true, text: "" } : m
+          ),
+        }
+      : old
+  );
+
+  break;
+}
           case "error":
             toast.warning(ev.message);
             break;
@@ -384,7 +416,7 @@ export default function GameWorld() {
       <div className={`pointer-events-none absolute z-30 ${isTouch ? "inset-x-3 bottom-24" : "bottom-4 right-3"} flex justify-end`}>
         {(chatOpen || !isTouch) && (
           <ChatBox
-            messages={liveMessages}
+           messages={allMessages}
             me={me}
             isOwner={!!isOwner}
             connected={connected}
