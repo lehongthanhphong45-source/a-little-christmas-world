@@ -7,14 +7,6 @@ import { toast } from "sonner";
 import { mountAvatarPreview } from "@/game/avatarPreview";
 import {
   apiMessage,
-  useLogin,
-  useLogout,
-  useMe,
-  useRegister,
-  useUpdateAvatar,
-} from "@/lib/identity";
-import {
-  apiMessage,
   useChangePassword,
   useLogin,
   useLogout,
@@ -58,13 +50,13 @@ export default function IdentityPanel() {
   const login = useLogin();
   const updateAvatar = useUpdateAvatar();
   const logout = useLogout();
-
   const changePassword = useChangePassword();
 
-const [showPasswordForm, setShowPasswordForm] = useState(false);
-const [currentPassword, setCurrentPassword] = useState("");
-const [newPassword, setNewPassword] = useState("");
-const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
   const [mode, setMode] = useState<"create" | "login">("create");
   const [nickname, setNickname] = useState("");
   const [password, setPassword] = useState("");
@@ -154,6 +146,7 @@ const [confirmPassword, setConfirmPassword] = useState("");
             </div>
           </div>
         </div>
+
         {!showPasswordForm ? (
           <Button
             variant="secondary"
@@ -260,6 +253,7 @@ const [confirmPassword, setConfirmPassword] = useState("");
             </div>
           </form>
         )}
+
         <Button
           variant="ghost"
           size="sm"
