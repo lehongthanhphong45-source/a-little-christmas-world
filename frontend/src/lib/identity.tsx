@@ -64,6 +64,14 @@ export function apiMessage(err: unknown): string {
       const first = err.detail[0] as { msg?: string } | undefined;
       if (first?.msg) return first.msg;
     }
+    export function useChangePassword() {
+  return useMutation({
+    mutationFn: (body: {
+      current_password: string;
+      new_password: string;
+    }) => apiPost<{ ok: boolean }>("/players/me/password", body),
+  });
+}
   }
 
   return "Có lỗi xảy ra. Vui lòng thử lại.";
