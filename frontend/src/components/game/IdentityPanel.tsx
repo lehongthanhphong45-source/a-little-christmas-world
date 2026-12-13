@@ -154,7 +154,112 @@ const [confirmPassword, setConfirmPassword] = useState("");
             </div>
           </div>
         </div>
+        {!showPasswordForm ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="mt-3 w-full"
+            onClick={() => setShowPasswordForm(true)}
+          >
+            Đổi mật khẩu
+          </Button>
+        ) : (
+          <form
+            className="mt-4 space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
 
+              if (newPassword !== confirmPassword) {
+                toast.error("Mật khẩu xác nhận không khớp.");
+                return;
+              }
+
+              changePassword.mutate(
+                {
+                  current_password: currentPassword,
+                  new_password: newPassword,
+                },
+                {
+                  onSuccess: () => {
+                    toast.success("Đã đổi mật khẩu thành công!");
+                    setCurrentPassword("");
+                    setNewPassword("");
+                    setConfirmPassword("");
+                    setShowPasswordForm(false);
+                  },
+                  onError: (err) => toast.error(apiMessage(err)),
+                }
+              );
+            }}
+          >
+            <div>
+              <Label htmlFor="current-password" className="text-slate-200">
+                PIN hoặc mật khẩu hiện tại
+              </Label>
+              <Input
+                id="current-password"
+                type="password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                autoComplete="current-password"
+                className="bg-white/10 text-white"
+                required
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="new-password" className="text-slate-200">
+                Mật khẩu mới
+              </Label>
+              <Input
+                id="new-password"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                minLength={8}
+                maxLength={128}
+                autoComplete="new-password"
+                placeholder="Ít nhất 8 ký tự"
+                className="bg-white/10 text-white"
+                required
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="confirm-password" className="text-slate-200">
+                Nhập lại mật khẩu mới
+              </Label>
+              <Input
+                id="confirm-password"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                minLength={8}
+                maxLength={128}
+                autoComplete="new-password"
+                className="bg-white/10 text-white"
+                required
+              />
+            </div>
+
+            <div className="flex gap-2">
+              <Button
+                type="submit"
+                className="flex-1"
+                disabled={changePassword.isPending}
+              >
+                {changePassword.isPending ? "Đang đổi…" : "Xác nhận đổi"}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setShowPasswordForm(false)}
+              >
+                Hủy
+              </Button>
+            </div>
+          </form>
+        )}
         <Button
           variant="ghost"
           size="sm"
