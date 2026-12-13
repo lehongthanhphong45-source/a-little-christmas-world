@@ -136,6 +136,40 @@ async def login(body: PlayerLogin, response: Response):
     return player_out(player)
 
 
+@router.post("/players/me/password")
+async def change_password(
+    body: PlayerPasswordChange,
+    request: Request,
+):
+    player = await current_player(request)
+
+    stored_hash = player.get("password_hash") or player.get("pin_hash")
+
+    if not stored_hash or not verify_password(
+        body.current_password, stored_hash
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Mật khẩu hiện tại không chính xác.",
+        )
+
+    token = request.cookies.get(COOKIE_NAME)
+
+    await db.players.update_one(
+        {"id": player["id"]},
+        {
+            "$set": {"password_hash": hash_password(body.new_password)},
+            "$unset": {"pin_hash": ""},
+        },
+    )
+
+    # Keep the current session; revoke other sessions.
+    await db.sessions.delete_many({
+        "player_id": player["id"],
+        "token": {"$ne": token},
+    })
+
+    return {"ok": True}
 @router.get("/players/me", response_model=PlayerOut)
 async def me(request: Request):
     player = await current_player(request)
