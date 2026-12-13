@@ -43,6 +43,20 @@ class PlayerLogin(BaseModel):
     password: str
 
 
+class PlayerPasswordChange(BaseModel):
+    current_password: str
+    new_password: str
+
+    @field_validator("new_password")
+    @classmethod
+    def password_rules(cls, v: str) -> str:
+        if not (PASSWORD_MIN <= len(v) <= PASSWORD_MAX):
+            raise ValueError(
+                f"Mật khẩu phải dài {PASSWORD_MIN}–{PASSWORD_MAX} ký tự."
+            )
+        return v
+
+
 class AvatarUpdate(BaseModel):
     body_color: str | None = None
     hat: str | None = None
