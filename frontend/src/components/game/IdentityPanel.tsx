@@ -13,6 +13,15 @@ import {
   useRegister,
   useUpdateAvatar,
 } from "@/lib/identity";
+import {
+  apiMessage,
+  useChangePassword,
+  useLogin,
+  useLogout,
+  useMe,
+  useRegister,
+  useUpdateAvatar,
+} from "@/lib/identity";
 import type { AvatarT } from "@/lib/types";
 
 const COLORS = [
