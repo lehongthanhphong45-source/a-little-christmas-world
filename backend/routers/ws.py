@@ -99,8 +99,13 @@ async def ws_room(websocket: WebSocket, code: str):
             elif mtype == "ping":
                 await hub.send(conn, {"type": "pong"})
 
-    except WebSocketDisconnect:
+        except WebSocketDisconnect:
         pass
     finally:
-        hub.conns(room["code"]).pop(player["id"], None)
-        await hub.broadcast(room["code"], {"type": "player_left", "id": player["id"]})
+        current = hub.conns(room["code"]).get(player["id"])
+        if current is conn:
+            hub.conns(room["code"]).pop(player["id"], None)
+            await hub.broadcast(
+                room["code"],
+                {"type": "player_left", "id": player["id"]}
+            )
