@@ -59,6 +59,12 @@ export default function IdentityPanel() {
   const updateAvatar = useUpdateAvatar();
   const logout = useLogout();
 
+  const changePassword = useChangePassword();
+
+const [showPasswordForm, setShowPasswordForm] = useState(false);
+const [currentPassword, setCurrentPassword] = useState("");
+const [newPassword, setNewPassword] = useState("");
+const [confirmPassword, setConfirmPassword] = useState("");
   const [mode, setMode] = useState<"create" | "login">("create");
   const [nickname, setNickname] = useState("");
   const [password, setPassword] = useState("");
