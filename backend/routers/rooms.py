@@ -88,7 +88,10 @@ async def detail_out(room: dict, player: dict | None) -> RoomDetailOut:
 
     active = sorted(
         [m for m in members if m["role"] in ("owner", "member")],
-        key=lambda m: (0 if m["role"] == "owner" else 1, m.get("created_at") or ""),
+       key=lambda m: (
+    0 if m["role"] == "owner" else 1,
+    str(m.get("created_at") or ""),
+),
     )
     pending = [m for m in members if m["role"] == "pending"]
     summary = summary_out(room, len(active), hub.online_count(room["code"]), my_role)
@@ -278,8 +281,15 @@ async def approve_request(code: str, player_id: str, request: Request):
     m = await db.room_members.find_one({"room_id": room["id"], "player_id": player_id, "role": "pending"})
     if not m:
         raise HTTPException(status_code=404, detail="Không còn yêu cầu nào của người chơi này.")
-    house = await assign_house(room["id"])
-    await db.room_members.update_one(
+   house = await assign_house(room["id"])
+
+if house is None:
+    raise HTTPException(
+        status_code=409,
+        detail="Phòng đã hết nhà trống, không thể duyệt thêm thành viên."
+    )
+
+await db.room_members.update_one(
         {"room_id": room["id"], "player_id": player_id},
         {"$set": {"role": "member", "house_index": house}},
     )
@@ -317,7 +327,7 @@ async def remove_member(code: str, player_id: str, request: Request):
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Không tìm thấy thành viên này.")
     await hub.send_to_player(player_id, {"type": "removed", "room_code": room["code"]})
-    conn = hub.find(player_id)
+    conn = hub.conns(room["code"]).get(player_id)
     if conn:
         asyncio.create_task(conn.ws.close(code=4404, reason="Bạn đã bị chủ phòng mời ra khỏi phòng."))
     return {"ok": True, "room": (await detail_out(room, player)).model_dump(mode="json")}
@@ -338,7 +348,7 @@ async def block_from_room(code: str, player_id: str, request: Request):
     await db.rooms.update_one({"id": room["id"]}, {"$addToSet": {"blocked_player_ids": player_id}})
     await db.room_members.delete_one({"room_id": room["id"], "player_id": player_id})
     await hub.send_to_player(player_id, {"type": "removed", "room_code": room["code"]})
-    conn = hub.find(player_id)
+    conn = hub.conns(room["code"]).get(player_id)
     if conn:
         asyncio.create_task(conn.ws.close(code=4404, reason="Bạn đã bị chủ phòng chặn khỏi phòng này."))
     return {"ok": True, "room": (await detail_out(room, player)).model_dump(mode="json")}
