@@ -47,7 +47,7 @@ class StatusCheckCreate(BaseModel):
     client_name: str
 
 # Routers (all mounted on api_router below the /api prefix)
-from routers import chat, homes, players, rooms, ws as ws_router
+from routers import blocks, chat, homes, players, rooms, ws as ws_router
 
 # Add your routes to the router instead of directly to app
 @api_router.get("/")
@@ -68,6 +68,7 @@ async def get_status_checks():
 
 # Include resource routers — every route lives under /api
 api_router.include_router(players.router)
+api_router.include_router(blocks.router)
 api_router.include_router(rooms.router)
 api_router.include_router(chat.router)
 api_router.include_router(homes.router)
